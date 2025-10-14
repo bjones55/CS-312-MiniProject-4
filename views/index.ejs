@@ -1,24 +1,28 @@
 <%- include('partials/header') %>
-<main>
-  <form method="POST" action="/posts">
-    <h2>New Post</h2>
-    <label>Author: <input type="text" name="author" required></label>
-    <label>Title: <input type="text" name="title" required></label>
-    <label>Content: <textarea name="content" required></textarea></label>
-    <button type="submit">Post</button>
+<h2>Blog Feed</h2>
+<% if (user) { %>
+  <form action="/posts" method="POST">
+    <input type="text" name="title" placeholder="Post Title" required>
+    <textarea name="body" placeholder="Post Content" required></textarea>
+    <button type="submit">Create Post</button>
   </form>
-  <section>
-    <% posts.forEach(post => { %>
-      <article>
-        <h3><%= post.title %></h3>
-        <p>By <%= post.author %>, <%= post.createdAt %></p>
-        <div><%= post.content %></div>
-        <a href="/posts/<%= post.id %>/edit">Edit</a>
-        <form method="POST" action="/posts/<%= post.id %>/delete" class="inline">
-          <button type="submit">Delete</button>
-        </form>
-      </article>
-    <% }); %>
-  </section>
-</main>
-
+  <a href="/signout">Sign out</a>
+<% } else { %>
+  <a href="/signin">Sign in</a>
+  <a href="/signup">Sign up</a>
+<% } %>
+<hr>
+<% posts.forEach(post => { %>
+  <div>
+    <h3><%= post.title %></h3>
+    <small>by <%= post.creatorname %> (<%= post.datecreated.toLocaleString() %>)</small>
+    <p><%= post.body %></p>
+    <% if (user && post.creatoruserid === user.userid) { %>
+      <a href="/posts/<%= post.blogid %>/edit">Edit</a>
+      <form action="/posts/<%= post.blogid %>/delete" method="POST" style="display:inline;">
+        <button type="submit">Delete</button>
+      </form>
+    <% } %>
+    <hr>
+  </div>
+<% }) %>
